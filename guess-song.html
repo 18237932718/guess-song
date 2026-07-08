@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>zzx前奏猜歌挑战1.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #f7f8fa;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .wrap {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            color: #222;
+            margin-bottom: 26px;
+        }
+        #nickPage {
+            text-align: center;
+        }
+        #nickTip {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+        #nickInput {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+        #startGame {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #2563eb;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+        #quizPage {
+            display: none;
+        }
+        .q-title {
+            text-align: center;
+            font-size: 18px;
+            color: #444;
+            margin-bottom: 20px;
+        }
+        .audio-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 16px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .playBtn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: #2563eb;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .playBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .count-text {
+            font-size: 16px;
+            color: #555;
+        }
+        #answerInput {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 17px;
+            margin-bottom: 14px;
+        }
+        #submitAns {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #f97316;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        #submitAns:disabled {
+            background: #ccc;
+        }
+        .feed-text {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            min-height: 22px;
+            margin-bottom: 16px;
+        }
+        .right { color: #16a34a; }
+        .half { color: #f97316; }
+        .error { color: #ef4444; }
+        #nextBtn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #9333ea;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            display: none;
+        }
+        #resultPage {
+            display: none;
+            text-align: center;
+        }
+        .score-num {
+            font-size: 52px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 12px 0;
+        }
+        .comment-block {
+            padding: 16px;
+            background: #eff6ff;
+            border-radius: 12px;
+            margin: 20px 0 28px;
+        }
+        .comment-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        #playerComment {
+            font-size: 18px;
+            color: #2563eb;
+            font-weight: 500;
+            line-height: 1.7;
+        }
+        #restartBtn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #16a34a;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+        .history-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 12px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        #historyList {
+            list-style: none;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        #historyList li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 4px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        #clearHistory {
+            margin-top: 12px;
+            padding: 8px;
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            background: #ef4444;
+            color: white;
+        }
+        /* 封面表情包 */
+        .meme-cover {
+            width: 180px;
+            height: 180px;
+            border-radius: 16px;
+            object-fit: cover;
+            margin: 0 auto 18px;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        /* 答题反馈表情包 */
+        .meme-feedback {
+            width: 140px;
+            height: 140px;
+            border-radius: 14px;
+            object-fit: cover;
+            margin: 0 auto 16px;
+            display: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        /* 结果页分数段表情包 */
+        .meme-result {
+            width: 160px;
+            height: 160px;
+            border-radius: 16px;
+            object-fit: cover;
+            margin: 0 auto 16px;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🎵 前奏猜歌大挑战</h1>
+
+    <div id="nickPage">
+        <!-- 封面表情包 -->
+        <img src="蓝胖子.jpg" class="meme-cover" alt="meme">
+        <p id="nickTip">给自己起一个昵称让我猜你是谁*--*</p>
+        <input id="nickInput" placeholder="例：我不叫党琦畅、我喜欢zzq">
+        <button id="startGame">开始答题</button>
+    </div>
+
+    <div id="quizPage">
+        <p class="q-title">第 <span id="nowQ">1</span> / 20 题</p>
+        <div class="audio-box">
+            <button class="playBtn" id="playAudioBtn">▶</button>
+            <span class="count-text">剩余收听次数：<span id="remainCount">2</span></span>
+        </div>
+        <audio id="audioSource" preload="metadata"></audio>
+        <input id="answerInput" placeholder="输入完整歌曲名">
+        <button id="submitAns">提交答案</button>
+        <div class="feed-text" id="feedText"></div>
+        <img id="feedbackMeme" class="meme-feedback" alt="feedback">
+        <button id="nextBtn">下一题</button>
+    </div>
+
+    <div id="resultPage">
+        <h2>本次挑战结束！</h2>
+        <p>玩家：<span id="showNick"></span></p>
+        <div class="score-num"><span id="finalScore">0</span> / 100</div>
+
+        <img id="resultMeme" class="meme-result" alt="result">
+        <div class="comment-block">
+            <p class="comment-title">专属评价：</p>
+            <p id="playerComment"></p>
+        </div>
+
+        <button id="restartBtn">重新开局</button>
+
+        <h3 class="history-title">全部玩家得分记录</h3>
+        <ul id="historyList"></ul>
+        <button id="clearHistory">清空所有记录</button>
+    </div>
+</div>
+
+<script>
+let nowQuestion = 0;
+let totalScore = 0;
+let playTimes = 2;
+let userName = "";
+const songAnswers = [
+    "susan说", "简单爱", "all of me", "卑鄙", "娘子",
+    "光年之外", "goodbye melody rose", "purple rain", "beauty and a beat", "饿狼传说",
+    "rock with you", "daisies", "如果爱", "安静", "关于爱的定义",
+    "bad", "春风吹", "无缘", "慢灵魂", "总结"
+];
+
+const scoreComment = {
+    low: [
+        "zzx对你很不满意*/\\*",
+        "没有共鸣撒～",
+        "毁了🙁 "
+    ],
+    midLow: [
+        "有东西，但不多*--*",
+        "不记歌名的来了"
+    ],
+    mid: [
+        "超过一半哈",
+        "还行吧～"
+    ],
+    midHigh: [
+        "zzx对你有点满意",
+        "可以可以"
+    ],
+    high: [
+        "zzx最高认可",
+        "给你了",
+        "咱俩可以对一下歌单了*\\/*"
+    ]
+};
+
+const nickPage = document.getElementById("nickPage");
+const nickInput = document.getElementById("nickInput");
+const startGame = document.getElementById("startGame");
+const quizPage = document.getElementById("quizPage");
+const resultPage = document.getElementById("resultPage");
+const nowQ = document.getElementById("nowQ");
+const playAudioBtn = document.getElementById("playAudioBtn");
+const remainCount = document.getElementById("remainCount");
+const audioSource = document.getElementById("audioSource");
+const answerInput = document.getElementById("answerInput");
+const submitAns = document.getElementById("submitAns");
+const feedText = document.getElementById("feedText");
+const nextBtn = document.getElementById("nextBtn");
+const showNick = document.getElementById("showNick");
+const finalScore = document.getElementById("finalScore");
+const playerComment = document.getElementById("playerComment");
+const restartBtn = document.getElementById("restartBtn");
+const historyList = document.getElementById("historyList");
+const clearHistory = document.getElementById("clearHistory");
+const feedbackMeme = document.getElementById("feedbackMeme");
+const resultMeme = document.getElementById("resultMeme");
+
+let historyData = JSON.parse(localStorage.getItem("guessSongRecord")) || [];
+
+function renderHistory() {
+    historyList.innerHTML = "";
+    historyData.reverse().forEach(item => {
+        let li = document.createElement("li");
+        li.innerHTML = `<span>${item.nick}</span><span>${item.score}分</span>`;
+        historyList.appendChild(li);
+    })
+}
+renderHistory();
+
+clearHistory.onclick = () => {
+    historyData = [];
+    localStorage.setItem("guessSongRecord", JSON.stringify(historyData));
+    renderHistory();
+}
+
+startGame.onclick = () => {
+    let nick = nickInput.value.trim();
+    if (!nick) return alert("必须填写昵称才能开始！");
+    userName = nick;
+    nickPage.style.display = "none";
+    quizPage.style.display = "block";
+    loadSingleQuestion();
+}
+
+function loadSingleQuestion() {
+    nowQ.innerText = nowQuestion + 1;
+    playTimes = 2;
+    remainCount.innerText = playTimes;
+    playAudioBtn.disabled = false;
+    audioSource.src = `audio-${nowQuestion + 1}.m4a`;
+    answerInput.value = "";
+    feedText.innerText = "";
+    feedbackMeme.style.display = "none";
+    nextBtn.style.display = "none";
+    submitAns.disabled = false;
+    setTimeout(() => answerInput.focus(), 100);
+}
+
+playAudioBtn.onclick = () => {
+    if (playTimes <= 0) return;
+    audioSource.play();
+    playTimes--;
+    remainCount.innerText = playTimes;
+    if (playTimes === 0) playAudioBtn.disabled = true;
+}
+
+submitAns.onclick = () => {
+    let userAns = answerInput.value.trim().toLowerCase().replace(/\s/g, "");
+    let rightAns = songAnswers[nowQuestion].toLowerCase().replace(/\s/g, "");
+    let point = 0;
+    let text = "";
+    let cls = "";
+
+    if (userAns === rightAns) {
+        point = 5;
+        text = `完全正确！+5分，标准答案：${songAnswers[nowQuestion]}`;
+        cls = "right";
+        feedbackMeme.src = "老天奶.jpg";
+        feedbackMeme.style.display = "block";
+    } else if (userAns && (userAns.includes(rightAns) || rightAns.includes(userAns))) {
+        point = 3;
+        text = `近似匹配！+3分，标准答案：${songAnswers[nowQuestion]}`;
+        cls = "half";
+        feedbackMeme.src = "歪瑞古德.jpg";
+        feedbackMeme.style.display = "block";
+    } else {
+        text = `回答错误，标准答案：${songAnswers[nowQuestion]}`;
+        cls = "error";
+        feedbackMeme.src = "牢党.jpg";
+        feedbackMeme.style.display = "block";
+    }
+    totalScore += point;
+    feedText.innerText = text;
+    feedText.className = "feed-text " + cls;
+    submitAns.disabled = true;
+    nextBtn.style.display = "block";
+}
+
+nextBtn.onclick = () => {
+    nowQuestion++;
+    if (nowQuestion < 20) {
+        loadSingleQuestion();
+    } else {
+        quizPage.style.display = "none";
+        resultPage.style.display = "block";
+        showNick.innerText = userName;
+        finalScore.innerText = totalScore;
+
+        let commentArr;
+        if (totalScore <= 29) {
+            commentArr = scoreComment.low;
+            resultMeme.src = "绝对零度.jpg";
+        } else if (totalScore <= 49) {
+            commentArr = scoreComment.midLow;
+            resultMeme.src = "悲伤这么大.jpg";
+        } else if (totalScore <= 69) {
+            commentArr = scoreComment.mid;
+            resultMeme.src = "尼克.jpg";
+        } else if (totalScore <= 89) {
+            commentArr = scoreComment.midHigh;
+            resultMeme.src = "陶喆.jpg";
+        } else {
+            commentArr = scoreComment.high;
+            resultMeme.src = "牢杜.jpg";
+        }
+        let randomComment = commentArr[Math.floor(Math.random() * commentArr.length)];
+        playerComment.innerText = randomComment;
+
+        historyData.push({
+            nick: userName,
+            score: totalScore
+        })
+        localStorage.setItem("guessSongRecord", JSON.stringify(historyData));
+        renderHistory();
+    }
+}
+
+restartBtn.onclick = () => {
+    nowQuestion = 0;
+    totalScore = 0;
+    resultPage.style.display = "none";
+    nickPage.style.display = "block";
+}
+</script>
+</body>
+</html>
